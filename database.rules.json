@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "users": { ".read": "auth != null", "$uid": { ".write": "auth.uid === $uid",
+      ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 20" } },
+    "presence": { ".read": "auth != null", "$uid": { ".write": "auth.uid === $uid",
+      ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 20" } },
+    "lobby": { "waiting": {
+      ".read": "auth != null",
+      ".write": "auth != null && (!newData.exists() || newData.child('uid').val() === auth.uid)"
+    } },
+    "invites": { "$to": {
+      ".read": "auth.uid === $to",
+      "$from": { ".write": "auth.uid === $from || auth.uid === $to",
+        ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 20" }
+    } },
+    "matches": { "$uid": {
+      ".read": "auth.uid === $uid",
+      ".write": "auth.uid === $uid || (auth != null && !data.exists() && root.child('rooms/' + newData.val() + '/players/' + auth.uid).exists() && root.child('rooms/' + newData.val() + '/players/' + $uid).exists())"
+    } },
+    "rooms": { "$room": {
+      ".read": "auth != null && data.child('players/' + auth.uid).exists()",
+      ".write": "auth != null && !data.exists() && newData.child('host').val() === auth.uid && newData.child('players/' + auth.uid).exists()",
+      "state": { ".write": "data.parent().child('host').val() === auth.uid" },
+      "pad": { ".write": "data.parent().child('guest').val() === auth.uid" },
+      "left": { ".write": "data.parent().child('players/' + auth.uid).exists()", ".validate": "newData.val() === auth.uid" },
+      "rematch": {
+        ".write": "data.parent().child('host').val() === auth.uid && !newData.exists()",
+        "$uid": { ".write": "auth.uid === $uid && root.child('rooms/' + $room + '/players/' + auth.uid).exists()" }
+      }
+    } }
+  }
+}
